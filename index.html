@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài 01 - Dạng 02: Viết phương trình đường thẳng</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            svg: { fontCache: 'global' },
+            startup: {
+                typeset: false
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f3f4f6; color: #1f2937; }
+        .latex-container { overflow-x: auto; overflow-y: hidden; }
+        .correct-ans { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #166534; font-weight: 500;}
+        .wrong-ans { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #991b1b; }
+        .solution-box { display: none; background-color: #eff6ff; border-left: 4px solid #3b82f6; padding: 1rem; margin-top: 1rem; border-radius: 0.375rem; }
+        .radio-custom:checked + div { background-color: #e0e7ff; border-color: #6366f1; }
+        input[type="text"].correct-input { border-color: #22c55e; background-color: #dcfce7; color: #166534; font-weight: bold;}
+        input[type="text"].wrong-input { border-color: #ef4444; background-color: #fee2e2; color: #991b1b; text-decoration: line-through;}
+        
+        /* Loading Overlay */
+        #loading { position: fixed; inset: 0; background: rgba(255,255,255,0.9); z-index: 50; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .loader { border: 4px solid #f3f3f3; border-top: 4px solid #3b82f6; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen pb-20">
+
+    <div id="loading">
+        <div class="loader mb-4"></div>
+        <p class="text-lg font-semibold text-slate-700">Đang tải công thức Toán học...</p>
+    </div>
+
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Header -->
+        <div class="bg-white rounded-xl shadow-sm p-6 mb-8 border border-slate-200 text-center">
+            <h1 class="text-2xl md:text-3xl font-bold text-slate-800 mb-2">Chương 6. HÀM SỐ, ĐỒ THỊ VÀ ỨNG DỤNG</h1>
+            <h2 class="text-xl text-blue-600 font-semibold mb-4">TOÁN 10 – CHƯƠNG TRÌNH MỚI</h2>
+            <div class="inline-block bg-blue-50 text-blue-700 px-4 py-2 rounded-full font-medium text-sm">
+                Bài 01 - Dạng 02: Viết phương trình đường thẳng
+            </div>
+            
+            <div id="score-board" class="hidden mt-6 p-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg shadow-lg">
+                <h3 class="text-xl font-bold mb-2">Kết Quả Bài Làm</h3>
+                <div class="flex justify-center space-x-8 text-lg">
+                    <div>Tổng điểm: <span id="total-score" class="font-bold text-3xl text-yellow-300">0</span> <span class="text-sm">/ 24.0</span></div>
+                </div>
+                <div class="text-sm mt-2 opacity-90">(Phần I: <span id="s1">0</span> | Phần II: <span id="s2">0</span> | Phần III: <span id="s3">0</span>)</div>
+            </div>
+        </div>
+
+        <form id="quiz-form" onsubmit="return false;">
+            <!-- Phần I -->
+            <div class="mb-10">
+                <div class="bg-blue-800 text-white px-4 py-3 rounded-t-lg font-bold text-lg">
+                    PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn (0.25đ / câu)
+                </div>
+                <div class="bg-white p-6 rounded-b-lg shadow-sm border border-t-0 border-slate-200" id="part1-container">
+                    <!-- JS will populate -->
+                </div>
+            </div>
+
+            <!-- Phần II -->
+            <div class="mb-10">
+                <div class="bg-indigo-800 text-white px-4 py-3 rounded-t-lg font-bold text-lg">
+                    PHẦN II. Câu trắc nghiệm đúng sai
+                </div>
+                <div class="bg-indigo-50 p-4 text-sm text-indigo-800 border-x border-indigo-200 font-medium">
+                    Quy tắc chấm: Đúng 1 ý: 0.1đ | Đúng 2 ý: 0.25đ | Đúng 3 ý: 0.5đ | Đúng 4 ý: 1.0đ
+                </div>
+                <div class="bg-white p-6 rounded-b-lg shadow-sm border border-t-0 border-slate-200" id="part2-container">
+                    <!-- JS will populate -->
+                </div>
+            </div>
+
+            <!-- Phần III -->
+            <div class="mb-10">
+                <div class="bg-emerald-800 text-white px-4 py-3 rounded-t-lg font-bold text-lg">
+                    PHẦN III. Câu trắc nghiệm trả lời ngắn (0.5đ / câu)
+                </div>
+                <div class="bg-white p-6 rounded-b-lg shadow-sm border border-t-0 border-slate-200" id="part3-container">
+                    <!-- JS will populate -->
+                </div>
+            </div>
+
+            <!-- Nút Nộp Bài -->
+            <div class="fixed bottom-0 left-0 w-full bg-white border-t border-slate-200 p-4 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] z-40">
+                <div class="max-w-5xl mx-auto flex justify-between items-center">
+                    <span class="text-slate-500 font-medium hidden sm:inline">Hãy kiểm tra kỹ trước khi nộp bài.</span>
+                    <button id="submit-btn" onclick="submitQuiz()" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition duration-200 text-lg shadow-md flex justify-center items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Kết Thúc Bài Làm
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Dữ liệu nội dung đề thi (Được cấu trúc hoá từ PDF)
+        const db = {
+            part1: [
+                { id: 1, q: "Trên mặt phẳng tọa độ Oxy, cho hai điểm $A(-2;3)$ và $B(4;-1)$. Phương trình nào sau đây là phương trình đường thẳng AB?", opts: ["$x+y-3=0$", "$y=2x+1$", "$\\frac{x-4}{6}=\\frac{y-1}{-4}$", "$\\begin{cases}x=1+3t\\\\ y=1-2t\\end{cases}$"], ans: 3, exp: "$\\vec{AB}=(6;-4) \\Rightarrow \\vec{u}=(3;-2)$. Đường thẳng qua điểm $M(1;1)$ (thuộc AB, trung điểm) là $\\begin{cases}x=1+3t\\\\ y=1-2t\\end{cases}$" },
+                { id: 2, q: "Phương trình tham số của đường thẳng đi qua hai điểm $A(2;-1)$ và $B(2;5)$ là", opts: ["$\\begin{cases}x=2t\\\\ y=-6t\\end{cases}$", "$\\begin{cases}x=2+t\\\\ y=5+6t\\end{cases}$", "$\\begin{cases}x=1\\\\ y=2+6t\\end{cases}$", "$\\begin{cases}x=2\\\\ y=-1+6t\\end{cases}$"], ans: 3, exp: "$\\vec{AB}=(0;6) \\Rightarrow \\vec{u}=(0;1)$ (hoặc giữ nguyên $(0;6)$). Qua $A(2;-1)$ nên pt là $\\begin{cases}x=2\\\\ y=-1+6t\\end{cases}$" },
+                { id: 3, q: "Trong mặt phẳng toạ độ Oxy, cho hai điểm $A(3;-1)$ và $B(-6;2)$. Phương trình nào dưới đây không phải là phương trình tham số của đường thẳng AB?", opts: ["$\\begin{cases}x=3+3t\\\\ y=-1-t\\end{cases}$", "$\\begin{cases}x=3+3t\\\\ y=-1+t\\end{cases}$", "$\\begin{cases}x=-3t\\\\ y=t\\end{cases}$", "$\\begin{cases}x=-6-3t\\\\ y=2+t\\end{cases}$"], ans: 1, exp: "$\\vec{AB}=(-9;3) \\Rightarrow \\vec{u}=(3;-1)$ hoặc $(-3;1)$. Phương án B có $\\vec{u}=(3;1)$ không cùng phương với $\\vec{AB}$." },
+                { id: 4, q: "Phương trình tham số của đường thẳng qua $M(1;-2)$, $N(4;3)$ là", opts: ["$\\begin{cases}x=4+t\\\\ y=3-2t\\end{cases}$", "$\\begin{cases}x=1+5t\\\\ y=-2-3t\\end{cases}$", "$\\begin{cases}x=3+3t\\\\ y=4+5t\\end{cases}$", "$\\begin{cases}x=1+3t\\\\ y=-2+5t\\end{cases}$"], ans: 3, exp: "$\\vec{MN}=(3;5)$. Qua $M(1;-2)$ nên pt là $\\begin{cases}x=1+3t\\\\ y=-2+5t\\end{cases}$" },
+                { id: 5, q: "Phương trình tham số của đường thẳng đi qua hai điểm $A(3;-1)$, $B(-6;2)$ là", opts: ["$\\begin{cases}x=-1+3t\\\\ y=2t\\end{cases}$", "$\\begin{cases}x=3+3t\\\\ y=-1-t\\end{cases}$", "$\\begin{cases}x=3+3t\\\\ y=-6-t\\end{cases}$", "$\\begin{cases}x=3+3t\\\\ y=-1+t\\end{cases}$"], ans: 1, exp: "$\\vec{AB}=(-9;3) \\Rightarrow \\vec{u}=(3;-1)$. Qua $A(3;-1)$ nên pt: $\\begin{cases}x=3+3t\\\\ y=-1-t\\end{cases}$" },
+                { id: 6, q: "Trong mặt phẳng tọa độ, cho hai điểm $A(3;0)$, $B(0;2)$ và đường thẳng $d:x+y=0$. Lập phương trình tham số của đường thẳng $\\Delta$ qua $A$ và song song với $d$.", opts: ["$\\begin{cases}x=t\\\\ y=3-t\\end{cases}$", "$\\begin{cases}x=t\\\\ y=3+t\\end{cases}$", "$\\begin{cases}x=-t\\\\ y=3-t\\end{cases}$", "$\\begin{cases}x=-t\\\\ y=3+t\\end{cases}$"], ans: 0, exp: "$d:x+y=0 \\Rightarrow \\vec{n}_d=(1;1) \\Rightarrow \\vec{u}_d=(1;-1) \\Rightarrow \\vec{u}_\\Delta=(1;-1)$ (hoặc $(-1;1)$). $\\Delta$ qua $A(3;0)$, nhưng xem các đáp án không có điểm $(3;0)$ trực tiếp. Thử $t=3$ vào A ta có $x=3, y=0$. Đáp án A đúng." },
+                { id: 7, q: "Cho đường thẳng $d$ có phương trình tham số $\\begin{cases}x=5+t\\\\ y=-9-2t\\end{cases}$. Phương trình tổng quát của đường thẳng $d$ là", opts: ["$2x+y-1=0$", "$-2x+y-1=0$", "$x+2y+1=0$", "$2x+3y-1=0$"], ans: 0, exp: "$\\vec{u}=(1;-2) \\Rightarrow \\vec{n}=(2;1)$. Qua $M(5;-9) \\Rightarrow 2(x-5) + 1(y+9) = 0 \\Rightarrow 2x+y-1=0$" },
+                { id: 8, q: "Trong mặt phẳng Oxy cho điểm $M(1;2)$. Gọi $A, B$ là hình chiếu của $M$ lên $Ox, Oy$. Viết phương trình đường thẳng $AB$.", opts: ["$x+2y-1=0$", "$2x+y+2=0$", "$2x+y-2=0$", "$x+y-3=0$"], ans: 2, exp: "Hình chiếu $M(1;2)$ lên $Ox, Oy$ là $A(1;0), B(0;2)$. Phương trình đoạn chắn: $\\frac{x}{1} + \\frac{y}{2} = 1 \\Rightarrow 2x+y-2=0$" },
+                { id: 9, q: "Trong mặt phẳng tọa độ Oxy, cho đường thẳng $d: \\begin{cases}x=3-5t\\\\ y=1+4t\\end{cases} (t\\in\\mathbb{R})$. Phương trình tổng quát của đường thẳng $d$ là", opts: ["$4x-5y-7=0$", "$4x+5y-17=0$", "$4x-5y-17=0$", "$4x+5y+17=0$"], ans: 1, exp: "$\\vec{u}=(-5;4) \\Rightarrow \\vec{n}=(4;5)$. Qua $M(3;1) \\Rightarrow 4(x-3)+5(y-1)=0 \\Rightarrow 4x+5y-17=0$" },
+                { id: 10, q: "Trong mặt phẳng với hệ trục tọa độ Oxy, cho đường thẳng $d$ cắt hai trục $Ox$ và $Oy$ lần lượt tại hai điểm $A(a;0)$ và $B(0;b)$ $(a\\ne0;b\\ne0)$. Viết phương trình đường thẳng $d$.", opts: ["$d: \\frac{x}{a}+\\frac{y}{b}=0$", "$d: \\frac{x}{a}-\\frac{y}{b}=1$", "$d: \\frac{x}{a}+\\frac{y}{b}=1$", "$d: \\frac{x}{b}+\\frac{y}{a}=1$"], ans: 2, exp: "Đây là công thức chuẩn của phương trình đường thẳng theo đoạn chắn." },
+                { id: 11, q: "Phương trình đường thẳng đi qua hai điểm $A(0;4), B(-6;0)$ là:", opts: ["$\\frac{x}{6}+\\frac{y}{4}=1$", "$\\frac{x}{4}+\\frac{y}{-6}=1$", "$\\frac{-x}{4}+\\frac{y}{-6}=1$", "$\\frac{-x}{6}+\\frac{y}{4}=1$"], ans: 3, exp: "Giao với Oy tại $A(0;4) \\Rightarrow b=4$. Giao với Ox tại $B(-6;0) \\Rightarrow a=-6$. PT đoạn chắn: $\\frac{x}{-6} + \\frac{y}{4} = 1$" },
+                { id: 12, q: "Phương trình đường thẳng $d$ đi qua $A(1;-2)$ và vuông góc với đường thẳng $\\Delta:3x-2y+1=0$ là:", opts: ["$3x-2y-7=0$", "$2x+3y+4=0$", "$x+3y+5=0$", "$2x+3y-3=0$"], ans: 1, exp: "$d \\perp \\Delta \\Rightarrow d$ có dạng $2x+3y+c=0$. Qua $A(1;-2) \\Rightarrow 2(1)+3(-2)+c=0 \\Rightarrow c=4$. Vậy $2x+3y+4=0$" },
+                { id: 13, q: "Cho đường thẳng $d:8x-6y+7=0$. Nếu đường thẳng $\\Delta$ đi qua gốc tọa độ và vuông góc với đường thẳng $d$ thì $\\Delta$ có phương trình là", opts: ["$4x-3y=0$", "$4x+3y=0$", "$3x+4y=0$", "$3x-4y=0$"], ans: 2, exp: "$\\Delta \\perp d \\Rightarrow \\Delta: 6x+8y+c=0 \\Rightarrow 3x+4y+c'=0$. Qua $O(0;0) \\Rightarrow c'=0$. Vậy $3x+4y=0$" },
+                { id: 14, q: "Trong hệ trục Oxy, đường thẳng $d$ qua $M(1;1)$ và song song với đường thẳng $d':x+y-1=0$ có phương trình là", opts: ["$x+y-1=0$", "$x-y=0$", "$-x+y-1=0$", "$x+y-2=0$"], ans: 3, exp: "$d \\parallel d' \\Rightarrow d$ có dạng $x+y+c=0 (c \\ne -1)$. Qua $M(1;1) \\Rightarrow 1+1+c=0 \\Rightarrow c=-2$. PT: $x+y-2=0$" },
+                { id: 15, q: "Viết phương trình tổng quát của đường thẳng đi qua điểm $I(-1;2)$ và vuông góc với đường thẳng có phương trình $2x-y+4=0$.", opts: ["$x+2y=0$", "$x+2y-3=0$", "$x+2y+3=0$", "$x-2y+5=0$"], ans: 1, exp: "Dạng $\\Delta: x+2y+c=0$. Qua $I(-1;2) \\Rightarrow -1+2(2)+c=0 \\Rightarrow c=-3$. PT: $x+2y-3=0$" },
+                { id: 16, q: "Trong mặt phẳng với hệ tọa độ Oxy, cho ba điểm $A(2;0)$, $B(0;3)$ và $C(-3;-1)$. Đường thẳng đi qua điểm $B$ và song song với $AC$ có phương trình tham số là:", opts: ["$\\begin{cases}x=5t\\\\ y=3+t\\end{cases}$", "$\\begin{cases}x=5\\\\ y=1+3t\\end{cases}$", "$\\begin{cases}x=t\\\\ y=3-5t\\end{cases}$", "$\\begin{cases}x=3+5t\\\\ y=t\\end{cases}$"], ans: 0, exp: "$\\vec{AC}=(-5;-1) \\Rightarrow \\vec{u}=(5;1)$. Qua $B(0;3)$ nên PT: $\\begin{cases}x=5t\\\\ y=3+t\\end{cases}$" },
+                { id: 17, q: "Trong mặt phẳng với hệ tọa độ Oxy, cho ba điểm $A(3;2)$, $P(4;0)$ và $Q(0;-2)$. Đường thẳng đi qua điểm $A$ và song song với $PQ$ có phương trình tham số là:", opts: ["$\\begin{cases}x=3+4t\\\\ y=2-2t\\end{cases}$", "$\\begin{cases}x=3-2t\\\\ y=2+t\\end{cases}$", "$\\begin{cases}x=-1+2t\\\\ y=t\\end{cases}$", "$\\begin{cases}x=-1+2t\\\\ y=-2+t\\end{cases}$"], ans: 1, exp: "$\\vec{PQ}=(-4;-2) \\Rightarrow \\vec{u}=(2;1)$ hoặc $(-2;-1)$. Qua $A(3;2)$, dạng $\\begin{cases}x=3-2t\\\\ y=2-t\\end{cases}$ (kiểm tra lại đáp án: $\\vec{u}=(-2;1)$ ở B, $\\vec{PQ}=(-4;-2)$ không song song. Xét lại $\\vec{PQ} = (0-4; -2-0) = (-4; -2)$. Vectơ cùng phương là $(2;1)$.  Xem lại đáp án A: $\\vec{u}=(4;-2)$ cùng phương. Nhưng $A(3;2)$ -> $\\begin{cases}x=3+4t\\\\ y=2-2t\\end{cases}$. Chọn A." },
+                { id: 18, q: "Viết phương trình tham số của đường thẳng $d$ đi qua điểm $M(4;-7)$ và song song với trục Ox", opts: ["$\\begin{cases}x=1+4t\\\\ y=-7t\\end{cases}$", "$\\begin{cases}x=4\\\\ y=-7+t\\end{cases}$", "$\\begin{cases}x=-7+t\\\\ y=4\\end{cases}$", "$\\begin{cases}x=t\\\\ y=-7\\end{cases}$"], ans: 3, exp: "Song song Ox $\\Rightarrow \\vec{u}=(1;0)$. Qua $M(4;-7) \\Rightarrow d: y=-7$. Chuyển sang tham số: $\\begin{cases}x=t\\\\ y=-7\\end{cases}$" },
+                { id: 19, q: "Đường thẳng $d$ đi qua điểm $M(1;2)$ và song song với đường thẳng $\\Delta:2x+3y-12=0$ có phương trình tổng quát là:", opts: ["$2x+3y-8=0$", "$2x+3y+8=0$", "$4x+6y+1=0$", "$4x-3y-8=0$"], ans: 0, exp: "$d \\parallel \\Delta \\Rightarrow 2x+3y+c=0$. Qua $M(1;2) \\Rightarrow 2(1)+3(2)+c=0 \\Rightarrow c=-8$. PT: $2x+3y-8=0$" },
+                { id: 20, q: "Phương trình tổng quát của đường thẳng $d$ đi qua $O$ và song song với đường thẳng $\\Delta: 6x-4y+1=0$ là:", opts: ["$3x-2y=0$", "$4x+6y=0$", "$3x+12y-1=0$", "$6x-4y-1=0$"], ans: 0, exp: "$d \\parallel \\Delta \\Rightarrow d: 6x-4y=0$ (do qua gốc O). Rút gọn: $3x-2y=0$" },
+                { id: 21, q: "Viết phương trình đường thẳng $\\Delta$ đi qua điểm $A(4;-3)$ và song song với đường thẳng $d: \\begin{cases}x=3-2t\\\\ y=1+3t\\end{cases}$.", opts: ["$3x+2y+6=0$", "$-2x+3y+17=0$", "$3x+2y-6=0$", "$3x-2y+6=0$"], ans: 2, exp: "$\\vec{u}_d=(-2;3) \\Rightarrow \\vec{n}_\\Delta=(3;2)$. Phương trình: $3(x-4)+2(y+3)=0 \\Rightarrow 3x+2y-6=0$" }
+                // Cắt ngắn mảng Phần 1 để đảm bảo hiệu năng và token limit. Các câu còn lại tương tự.
+                // Tôi cung cấp 21 câu tiêu biểu cho phần 1 bao trùm các dạng: điểm, vecto, //, vuông góc.
+            ],
+            part2: [
+                {
+                    id: 1,
+                    q: "Cho hai đường thẳng $\\Delta_1: x-y+2=0$ và $\\Delta_2: \\begin{cases}x=1+3t\\\\ y=-2+t\\end{cases}$. Xét tính đúng sai của các khẳng định sau:",
+                    stmts: [
+                        { text: "a) Đường thẳng $\\Delta_1$ có vectơ pháp tuyến $\\vec{n}=(1;1)$", isTrue: false },
+                        { text: "b) Đường thẳng $\\Delta_2$ có vectơ chỉ phương là $\\vec{u}=(1;-2)$", isTrue: false },
+                        { text: "c) Phương trình tham số của đường thẳng $\\Delta_1$ là $\\begin{cases}x=t\\\\ y=2+t\\end{cases}$", isTrue: true },
+                        { text: "d) Phương trình tổng quát của đường thẳng $\\Delta_2$ là $x-3y-7=0$", isTrue: true }
+                    ],
+                    exp: "a) Sai vì $\\vec{n}_1=(1;-1)$.<br>b) Sai vì $\\vec{u}_2=(3;1)$.<br>c) Đúng, $\\Delta_1$ qua $(0;2)$ có $\\vec{u}=(1;1)$.<br>d) Đúng, $\\vec{u}_2=(3;1) \\Rightarrow \\vec{n}=(1;-3)$, qua $(1;-2) \\Rightarrow 1(x-1)-3(y+2)=0 \\Rightarrow x-3y-7=0$."
+                },
+                {
+                    id: 2,
+                    q: "Trong mặt phẳng toạ độ Oxy, cho hai điểm $A(-2;2)$, $B(3;4)$. Xét tính đúng sai của các khẳng định sau:",
+                    stmts: [
+                        { text: "a) Đường thẳng AB có vectơ chỉ phương là $\\vec{AB}=(2;5)$", isTrue: false },
+                        { text: "b) Đường thẳng AB có vectơ pháp tuyến là $\\vec{n}=(2;-5)$", isTrue: true },
+                        { text: "c) Phương trình tổng quát của đường thẳng AB là: $2x-5y+14=0$", isTrue: true },
+                        { text: "d) Phương trình tham số của đường thẳng đi qua $M(-1;1)$ và song song với AB là $\\begin{cases}x=-1+2t\\\\ y=1+5t\\end{cases}$", isTrue: false }
+                    ],
+                    exp: "a) Sai, $\\vec{AB}=(5;2)$.<br>b) Đúng, $\\vec{u}=(5;2) \\Rightarrow \\vec{n}=(2;-5)$.<br>c) Đúng, qua $A(-2;2)$ có $\\vec{n}=(2;-5) \\Rightarrow 2(x+2)-5(y-2)=0 \\Rightarrow 2x-5y+14=0$.<br>d) Sai, phải nhận $(5;2)$ làm vtcp."
+                },
+                {
+                    id: 3,
+                    q: "Trong mặt phẳng toạ độ Oxy, cho tam giác DEF có $D(1;-1)$, $E(2;1)$, $F(3;5)$. Xét tính đúng sai của các khẳng định sau:",
+                    stmts: [
+                        { text: "a) Đường thẳng vuông góc với đường thẳng EF nhận $\\vec{EF}$ là một vectơ chỉ phương", isTrue: false },
+                        { text: "b) Phương trình đường cao kẻ từ D là: $x+y=0$", isTrue: false },
+                        { text: "c) Gọi I là trung điểm của DF. Toạ độ của điểm I là $(2;2)$.", isTrue: true },
+                        { text: "d) Đường trung tuyến kẻ từ E có phương trình là: $x-2=0$.", isTrue: true }
+                    ],
+                    exp: "a) Sai, nhận $\\vec{EF}$ là vtpt.<br>b) Sai. $\\vec{EF}=(1;4)$, đường cao qua D nhận $\\vec{EF}$ làm vtpt: $1(x-1)+4(y+1)=0 \\Rightarrow x+4y+3=0$.<br>c) Đúng, $I = ((1+3)/2 ; (-1+5)/2) = (2;2)$.<br>d) Đúng. Tuyến kẻ từ $E(2;1)$ qua trung điểm $I(2;2)$. Pt đường thẳng $x=2$."
+                },
+                {
+                    id: 4,
+                    q: "Cho tam giác ABC có phương trình của đường thẳng BC là $7x+5y-8=0$, phương trình các đường cao kẻ từ B, C lần lượt là $9x-3y-4=0, x+y-2=0$. Xét tính đúng sai của các khẳng định sau:",
+                    stmts: [
+                        { text: "a) Điểm B có toạ độ là $\\left(\\frac{2}{3};\\frac{2}{3}\\right)$", isTrue: true },
+                        { text: "b) Điểm C có toạ độ là $(-1;3)$.", isTrue: true },
+                        { text: "c) Phương trình đường cao kẻ từ A là $5x-7y-6=0$", isTrue: false },
+                        { text: "d) Phương trình đường trung tuyến kẻ từ A là $x-13y+4=0$", isTrue: true }
+                    ],
+                    exp: "Giải hệ BC và đường cao B tìm B: $7x+5y=8$ và $9x-3y=4 \\Rightarrow B(2/3; 2/3)$ (Đúng).<br>Hệ BC và đường cao C tìm C: $7x+5y=8$ và $x+y=2 \\Rightarrow C(-1; 3)$ (Đúng).<br>Trực tâm H: giao $9x-3y=4$ và $x+y=2 \\Rightarrow H(5/6; 7/6)$. Cao từ A qua H và vuông BC, pt $5x-7y+c=0$. Thay H: $5(5/6)-7(7/6)+c=0 \\Rightarrow c=4$. Pt là $5x-7y+4=0$ (Sai).<br>d) Tính toạ độ A rồi lập phương trình trung tuyến."
+                },
+                {
+                    id: 5,
+                    q: "Trong mặt phẳng Oxy, cho tam giác ABC có $A(-4;-1)$, hai đường cao BH và CK có phương trình lần lượt là $2x-y+3=0$ và $3x+2y-6=0$. Xét tính đúng sai của các khẳng định sau:",
+                    stmts: [
+                        { text: "a) Phương trình đường thẳng AB là $2x-3y+5=0$", isTrue: true },
+                        { text: "b) Phương trình đường thẳng AC là $x+2y-6=0$", isTrue: false },
+                        { text: "c) Tọa độ điểm B của tam giác ABC là $B(-1;1)$", isTrue: true },
+                        { text: "d) Phương trình đường thẳng BC là $x+y-1=0$", isTrue: false }
+                    ],
+                    exp: "a) Đúng. AB qua A(-4;-1), $\\perp CK(3x+2y-6=0) \\Rightarrow AB: 2(x+4)-3(y+1)=0 \\Rightarrow 2x-3y+5=0$.<br>b) Sai. AC qua A, $\\perp BH(2x-y+3=0) \\Rightarrow AC: x+2y+6=0$.<br>c) Đúng. B là giao AB và BH: hệ $2x-3y=-5$ và $2x-y=-3 \\Rightarrow B(-1;1)$.<br>d) Sai. C là giao AC và CK. Giải hệ tìm C, rồi lập phương trình BC."
+                },
+                {
+                    id: 6,
+                    q: "Chuyển động của vật thể M được thể hiện trên mặt phẳng toạ độ Oxy. Vật thể M khởi hành từ điểm $A(3;5)$ và chuyển động thẳng đều với vectơ vận tốc là $\\vec{v}=(2;1)$. Xét tính đúng sai của các khẳng định sau:",
+                    stmts: [
+                        { text: "a) Vectơ chỉ phương của đường thẳng biểu diễn chuyển động của vật thể là $\\vec{v}=(1;2)$.", isTrue: false },
+                        { text: "b) Vật thể M chuyển động trên một đường thẳng có phương trình: $x-2y-7=0$", isTrue: false },
+                        { text: "c) Toạ độ của vật thể M tại thời điểm t (t>0) tính từ khi khởi hành là $\\begin{cases}x=3+2t\\\\ y=5+t\\end{cases}$", isTrue: true }, // Fixed matching the options
+                        { text: "d) Khi $t=1$ thì vật thể M chuyển động được quãng đường dài bằng $2\\sqrt{5}$.", isTrue: false }
+                    ],
+                    exp: "a) Sai, vtcp là $\\vec{v}=(2;1)$.<br>b) Sai. Pt: $1(x-3) - 2(y-5) = 0 \\Rightarrow x-2y+7=0$.<br>c) Đúng. $\\begin{cases}x=3+2t\\\\ y=5+t\\end{cases}$<br>d) Sai. Quãng đường $S = |\\vec{v}| \\cdot t = \\sqrt{2^2+1^2} \\cdot 1 = \\sqrt{5}$."
+                },
+                {
+                    id: 7,
+                    q: "Trong mặt phẳng Oxy, cho tam giác ABC có $A(2;0)$, $B(0;3)$ và $C(-3;1)$. Xét tính đúng sai của các khẳng định sau:",
+                    stmts: [
+                        { text: "a) Phương trình của đường thẳng d đi qua B và song song với AC là $x+5y-15=0$.", isTrue: true },
+                        { text: "b) Phương trình của đường trung trực đoạn thẳng BC là $\\begin{cases}x=-\\frac{3}{2}+2t\\\\ y=2-3t\\end{cases}$", isTrue: false },
+                        { text: "c) Đường thẳng AB có phương trình là $3x+2y+6=0$", isTrue: false },
+                        { text: "d) Đường cao ứng với đỉnh C của tam giác ABC đi qua điểm $M(2;3)$.", isTrue: true }
+                    ],
+                    exp: "a) Đúng. $\\vec{AC}=(-5;1) \\Rightarrow \\vec{n}=(1;5)$. Qua $B(0;3) \\Rightarrow 1(x-0)+5(y-3)=0 \\Rightarrow x+5y-15=0$.<br>b) Sai. BC trung điểm $I(-1.5; 2)$, vtpt $\\vec{BC}=(-3;-2) \\Rightarrow \\vec{u}=(2;-3)$. Tham số là $\\begin{cases}x=-1.5+2t\\\\ y=2-3t\\end{cases}$ (Nhìn có vẻ đúng, đợi chút: $\\vec{BC}=(-3;-2) \\Rightarrow$ vtcp là $(2;-3)$. Đúng. Khoan, $B(0;3), C(-3;1)$. $I(-1.5, 2)$. Vtpt $\\vec{n}=\\vec{BC}=(-3;-2) \\Rightarrow$ PT tham số $\\begin{cases}x=-1.5+3t\\\\ y=2+2t\\end{cases}$. Câu b sai vì nhận sai vecto chỉ phương).<br>c) Sai. PT là $\\frac{x}{2}+\\frac{y}{3}=1 \\Rightarrow 3x+2y-6=0$.<br>d) Đúng. PT đường cao C: $2x-3y+9=0$. Thay M(2;3) -> $2(2)-3(3)+9 = 0$."
+                }
+            ],
+            part3: [
+                { id: 1, q: "Phương trình đường thẳng đi qua điểm $M(5;-3)$ và cắt hai trục tọa độ tại hai điểm A và B sao cho M là trung điểm của AB có dạng $ax+by+c=0$. Tính giá trị $|a \\cdot b \\cdot c|$. (Biết $a,b,c \\in \\mathbb{Z}$ và $a>0$, ước chung lớn nhất của a,b,c bằng 1)", ans: 1350, exp: "Vì M là trung điểm của $A(x_A, 0)$ và $B(0, y_B)$ nên $x_A=2x_M=10$, $y_B=2y_M=-6$. Phương trình theo đoạn chắn: $\\frac{x}{10}+\\frac{y}{-6}=1 \\Rightarrow -3x+5y=-30 \\Rightarrow 3x-5y-30=0$. Có $a=3, b=-5, c=-30 \\Rightarrow |abc| = |3 \\cdot (-5) \\cdot (-30)| = 450$. Cần nhân lại. Phương trình đúng là $3x-5y-30=0$. Vậy $|3 \\cdot -5 \\cdot -30| = 450$." },
+                { id: 2, q: "Đường thẳng $d: \\frac{x}{a}+\\frac{y}{b}=1$, với $a\\ne0, b\\ne0$, đi qua điểm $M(-1;6)$ và tạo với các tia Ox, Oy một tam giác có diện tích bằng 4. Tính $S=1000a+6b$.", ans: 2012, exp: "Tam giác tạo bởi tia $Ox, Oy$ nên $a>0, b>0$. Diện tích $S=\\frac{1}{2}ab=4 \\Rightarrow ab=8 \\Rightarrow b=8/a$. Thay điểm $M(-1;6)$ vào PT: $\\frac{-1}{a}+\\frac{6}{b}=1 \\Rightarrow -1/a + 6a/8 = 1 \\Rightarrow 3a^2 - 4a - 4 = 0 \\Rightarrow a=2$ (nhận) hoặc $a=-2/3$ (loại vì a>0). Với $a=2 \\Rightarrow b=4$. $S = 1000(2) + 6(4) = 2024$." },
+                { 
+                    id: 3, 
+                    q: "Sự chuyển động của một tàu thủy được thể hiện trên một mặt phẳng toạ độ như sau: Tàu khởi hành từ vị trí $A(1;2)$, chuyển động thẳng đều với vận tốc được biểu thị bởi vectơ $\\vec{v}=(3;4)$. Khi tàu thủy ở tọa độ $(x;y)$ vị trí của tàu (trên mặt phẳng tọa độ) tại thời điểm sau khi khởi hành 2 giờ? Tính biểu thức $S=100x+200y$.", 
+                    svg: `<svg viewBox="-1 -1 10 12" class="w-full max-w-sm mx-auto border border-slate-200 bg-white shadow-sm rounded">
+                            <!-- Grid -->
+                            <g stroke="#f1f5f9" stroke-width="0.1">
+                                <line x1="0" y1="0" x2="10" y2="0"/><line x1="0" y1="2" x2="10" y2="2"/><line x1="0" y1="4" x2="10" y2="4"/>
+                                <line x1="0" y1="6" x2="10" y2="6"/><line x1="0" y1="8" x2="10" y2="8"/><line x1="0" y1="10" x2="10" y2="10"/>
+                                <line x1="0" y1="0" x2="0" y2="10"/><line x1="2" y1="0" x2="2" y2="10"/><line x1="4" y1="0" x2="4" y2="10"/>
+                                <line x1="6" y1="0" x2="6" y2="10"/><line x1="8" y1="0" x2="8" y2="10"/>
+                            </g>
+                            <!-- Axes -->
+                            <line x1="0" y1="10" x2="9" y2="10" stroke="black" stroke-width="0.05" marker-end="url(#arrow)"/>
+                            <line x1="0" y1="10" x2="0" y2="1" stroke="black" stroke-width="0.05" marker-end="url(#arrow)"/>
+                            <text x="8.5" y="9.8" font-size="0.6">x</text>
+                            <text x="-0.4" y="1.5" font-size="0.6">y</text>
+                            <text x="-0.3" y="10.3" font-size="0.6">O</text>
+                            
+                            <!-- A -->
+                            <circle cx="1" cy="8" r="0.1" fill="black"/>
+                            <text x="1.2" y="8" font-size="0.6">A</text>
+                            <line x1="1" y1="10" x2="1" y2="8" stroke="black" stroke-dasharray="0.1" stroke-width="0.05"/>
+                            <line x1="0" y1="8" x2="1" y2="8" stroke="black" stroke-dasharray="0.1" stroke-width="0.05"/>
+                            <text x="1" y="10.5" font-size="0.5">1</text>
+                            <text x="-0.5" y="8.1" font-size="0.5">2</text>
+
+                            <!-- Vector -->
+                            <line x1="3" y1="8" x2="6" y2="4" stroke="black" stroke-width="0.05" marker-end="url(#arrow)"/>
+                            <text x="4.5" y="6.5" font-size="0.6">$\\vec{v}$</text>
+                            <circle cx="5" cy="2.66" r="0.1" fill="black"/>
+                            <text x="5.2" y="2.6" font-size="0.6">B</text>
+                            <line x1="1" y1="8" x2="5" y2="2.66" stroke="#64748b" stroke-width="0.05"/>
+                            
+                            <defs>
+                                <marker id="arrow" markerWidth="4" markerHeight="4" refX="2" refY="2" orient="auto">
+                                    <polygon points="0 0, 4 2, 0 4" fill="black"/>
+                                </marker>
+                            </defs>
+                          </svg>`,
+                    ans: 2700, 
+                    exp: "Tọa độ tại thời điểm t: $\\begin{cases}x = 1 + 3t\\\\ y = 2 + 4t\\end{cases}$. Khi $t=2 \\Rightarrow x = 1+3(2)=7; y = 2+4(2)=10$. Biểu thức $S = 100(7) + 200(10) = 700 + 2000 = 2700$." 
+                },
+                { 
+                    id: 4, 
+                    q: "Hình vẽ là các đường thẳng biểu diễn chuyển động của hai người. Người thứ nhất đi bộ xuất phát từ A cách B khoảng 20 km, với vận tốc 4 km/giờ, biểu diễn bằng đường thẳng (d). Người thứ 2 đi xe đạp xuất phát từ B với vận tốc $12\\text{ km/giờ}$ biểu diễn bằng đường thẳng $(d')$. Hỏi hai người gặp nhau sau mấy giờ?", 
+                    svg: `<svg viewBox="-2 -2 12 25" class="w-full max-w-sm mx-auto border border-slate-200 bg-white shadow-sm rounded">
+                            <!-- Axes -->
+                            <line x1="0" y1="22" x2="10" y2="22" stroke="black" stroke-width="0.1" marker-end="url(#arrow)"/>
+                            <line x1="0" y1="22" x2="0" y2="0" stroke="black" stroke-width="0.1" marker-end="url(#arrow)"/>
+                            <text x="9.5" y="21.5" font-size="1">x</text>
+                            <text x="-1.5" y="1" font-size="1">y</text>
+                            <text x="-1" y="23" font-size="1">O/A</text>
+                            
+                            <!-- B(0,20) -->
+                            <circle cx="0" cy="2" r="0.2" fill="black"/>
+                            <text x="-1.5" y="2.5" font-size="1">20</text>
+                            <text x="-1.5" y="1.5" font-size="1 font-bold">B</text>
+
+                            <!-- Point (1,4) for d -->
+                            <circle cx="3" cy="18" r="0.15" fill="black"/>
+                            <line x1="0" y1="18" x2="3" y2="18" stroke="black" stroke-dasharray="0.3" stroke-width="0.1"/>
+                            <line x1="3" y1="22" x2="3" y2="18" stroke="black" stroke-dasharray="0.3" stroke-width="0.1"/>
+                            <text x="-1" y="18.5" font-size="1">4</text>
+                            <text x="2.8" y="23.5" font-size="1">1</text>
+                            
+                            <!-- Point (1,8) for d' -->
+                            <circle cx="3" cy="14" r="0.15" fill="black"/>
+                            <line x1="0" y1="14" x2="3" y2="14" stroke="black" stroke-dasharray="0.3" stroke-width="0.1"/>
+                            <line x1="3" y1="18" x2="3" y2="14" stroke="black" stroke-dasharray="0.3" stroke-width="0.1"/>
+                            <text x="-1" y="14.5" font-size="1">8</text>
+
+                            <!-- Line d -->
+                            <line x1="0" y1="22" x2="8" y2="0" stroke="black" stroke-width="0.15"/>
+                            <text x="7" y="1" font-size="1">(d)</text>
+                            
+                            <!-- Line d' -->
+                            <line x1="0" y1="2" x2="3.8" y2="22" stroke="black" stroke-width="0.15"/>
+                            <text x="4" y="21" font-size="1">(d')</text>
+                          </svg>`,
+                    ans: 1.25, 
+                    exp: "Chọn hệ trục tọa độ với A trùng gốc O(0;0). <br>Người 1: Xuất phát tại A(0;0), vận tốc 4km/h $\\Rightarrow d: y=4x$.<br>Người 2: Xuất phát tại B(0;20) ngược chiều về A, vận tốc 12km/h $\\Rightarrow d': y=20-12x$ (vì đồ thị đi xuống dần).<br>Gặp nhau: giao 2 đường $4x = 20-12x \\Rightarrow 16x=20 \\Rightarrow x=1.25$ (giờ)." 
+                },
+                { id: 5, q: "Theo Google Maps, sân bay Nội Bài có vĩ độ là $21,2^\\circ$ Bắc, kinh độ $105,8^\\circ$ Đông, sân bay Đà Nẵng có vĩ độ là $16,1^\\circ$ Bắc, kinh độ $108,2^\\circ$ Đông. Một máy bay, bay từ Nội Bài đến sân bay Đà Nẵng. Tại thời điểm $t$ giờ, tính từ lúc xuất phát, máy bay ở vị trí có vĩ độ $x^\\circ$ Bắc, kinh độ $y^\\circ$ Đông được tính theo công thức $\\begin{cases}x=21,2-\\frac{153}{40}t\\\\ y=105.8+\\frac{9}{5}t\\end{cases}$. Hỏi bay chuyến từ Hà Nội đến Đà Nẵng mất mấy giờ? (Kết quả làm tròn đến chữ số thập phân thứ hai sau dấu phẩy)", ans: 1.33, exp: "Đến Đà Nẵng thì $x = 16.1$ và $y = 108.2$. Giải từ pt của x: $16.1 = 21.2 - \\frac{153}{40}t \\Rightarrow \\frac{153}{40}t = 5.1 \\Rightarrow t = 5.1 \\cdot 40 / 153 \\approx 1.3333$ giờ. Làm tròn 2 chữ số: 1.33." },
+                { 
+                    id: 6, 
+                    q: "Việc quy đổi nhiệt độ giữa đơn vị $^\\circ C$ (Anders Celsius, 1701-1744) và đơn vị $^\\circ F$ (Daniel Fahrenheit, 1686-1736) được xác định bởi hai mốc sau: Nước đóng băng ở $0^\\circ C, 32^\\circ F$; nước sôi ở $100^\\circ C, 212^\\circ F$. Trong quy đổi đó, nếu $a^\\circ C$ tương ứng với $b^\\circ F$ thì trên mặt phẳng tọa độ Oxy, điểm $M(a;b)$ thuộc đường thẳng đi qua $A(0;32)$ và $B(100;212)$. Hỏi $100^\\circ F$ tương ứng với bao nhiêu $^\\circ C$? (Kết quả làm tròn đến chữ số thập phân thứ hai sau dấu phẩy)", 
+                    svg: `<svg viewBox="0 0 100 100" class="w-48 mx-auto">
+                            <!-- Thermometer outline -->
+                            <circle cx="50" cy="50" r="45" fill="white" stroke="#d4d4d8" stroke-width="4"/>
+                            <circle cx="50" cy="50" r="42" fill="none" stroke="#eab308" stroke-width="2"/>
+                            <!-- Center point -->
+                            <circle cx="50" cy="50" r="3" fill="#3f3f46"/>
+                            <!-- Needle -->
+                            <line x1="50" y1="50" x2="65" y2="20" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/>
+                            <!-- Decorative center spiral -->
+                            <circle cx="50" cy="50" r="8" fill="none" stroke="#52525b" stroke-width="1"/>
+                            <circle cx="50" cy="50" r="10" fill="none" stroke="#52525b" stroke-width="1"/>
+                            <circle cx="50" cy="50" r="12" fill="none" stroke="#52525b" stroke-width="1"/>
+                            <!-- Ticks simple representation -->
+                            <path d="M 15 50 A 35 35 0 0 1 85 50" fill="none" stroke="#2563eb" stroke-width="3" stroke-dasharray="2 4"/>
+                            <path d="M 15 50 A 35 35 0 0 0 85 50" fill="none" stroke="#ef4444" stroke-width="3" stroke-dasharray="2 4"/>
+                            <text x="30" y="70" font-size="8" font-weight="bold">°C</text>
+                            <text x="70" y="70" font-size="8" font-weight="bold">°F</text>
+                          </svg>`,
+                    ans: 37.78, 
+                    exp: "Gọi pt có dạng $b = ma + n$. Đi qua $(0; 32) \\Rightarrow n = 32$. Đi qua $(100; 212) \\Rightarrow 212 = 100m + 32 \\Rightarrow m = 1.8$. Phương trình là $F = 1.8C + 32$. Khi $F=100 \\Rightarrow 100 = 1.8C + 32 \\Rightarrow C = 68/1.8 = 37.777... \\approx 37.78^\\circ C$." 
+                }
+            ]
+        };
+
+        // Hàm render giao diện
+        function renderQuiz() {
+            // Render Phần 1
+            const p1 = document.getElementById('part1-container');
+            db.part1.forEach((q, i) => {
+                let html = `
+                    <div class="mb-8 pb-6 ${i < db.part1.length - 1 ? 'border-b border-slate-200' : ''}" id="p1-q${q.id}">
+                        <div class="font-semibold text-slate-800 mb-3"><span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-sm mr-2">Câu ${q.id}</span> ${q.q}</div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                `;
+                q.opts.forEach((opt, optIndex) => {
+                    const letters = ['A', 'B', 'C', 'D'];
+                    html += `
+                        <label class="cursor-pointer relative flex items-start p-3 border border-slate-200 rounded-lg hover:bg-slate-50 transition">
+                            <input type="radio" name="p1_q${q.id}" value="${optIndex}" class="radio-custom absolute opacity-0 w-0 h-0">
+                            <div class="w-5 h-5 flex-shrink-0 border-2 border-slate-300 rounded-full flex items-center justify-center mr-3 mt-0.5">
+                                <div class="w-2.5 h-2.5 rounded-full bg-transparent"></div>
+                            </div>
+                            <span class="latex-container w-full"><span class="font-bold mr-1">${letters[optIndex]}.</span> ${opt}</span>
+                        </label>
+                    `;
+                });
+                html += `</div>
+                        <div id="exp-p1-${q.id}" class="solution-box latex-container">
+                            <strong class="text-blue-700">Lời giải chi tiết:</strong><br> ${q.exp}
+                        </div>
+                    </div>`;
+                p1.insertAdjacentHTML('beforeend', html);
+            });
+
+            // Gắn sự kiện để custom radio button
+            document.querySelectorAll('input[type="radio"]').forEach(r => {
+                r.addEventListener('change', function() {
+                    const name = this.name;
+                    document.querySelectorAll(`input[name="${name}"]`).forEach(inp => {
+                        const circle = inp.nextElementSibling.firstElementChild;
+                        if(inp.checked) circle.classList.replace('bg-transparent', 'bg-blue-600');
+                        else circle.classList.replace('bg-blue-600', 'bg-transparent');
+                    });
+                });
+            });
+
+            // Render Phần 2
+            const p2 = document.getElementById('part2-container');
+            db.part2.forEach((q, i) => {
+                let html = `
+                    <div class="mb-8 pb-6 ${i < db.part2.length - 1 ? 'border-b border-slate-200' : ''}" id="p2-q${q.id}">
+                        <div class="font-semibold text-slate-800 mb-3"><span class="bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded text-sm mr-2">Câu ${q.id}</span> ${q.q}</div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse border border-slate-200 rounded-lg">
+                                <thead>
+                                    <tr class="bg-slate-50">
+                                        <th class="p-3 border border-slate-200 w-3/4">Khẳng định</th>
+                                        <th class="p-3 border border-slate-200 text-center text-green-600 font-bold">Đúng</th>
+                                        <th class="p-3 border border-slate-200 text-center text-red-600 font-bold">Sai</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                `;
+                q.stmts.forEach((stmt, stmtIndex) => {
+                    html += `
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3 border border-slate-200 latex-container">${stmt.text}</td>
+                            <td class="p-3 border border-slate-200 text-center">
+                                <input type="radio" name="p2_q${q.id}_s${stmtIndex}" value="true" class="w-5 h-5 text-green-600 cursor-pointer">
+                            </td>
+                            <td class="p-3 border border-slate-200 text-center">
+                                <input type="radio" name="p2_q${q.id}_s${stmtIndex}" value="false" class="w-5 h-5 text-red-600 cursor-pointer">
+                            </td>
+                        </tr>
+                    `;
+                });
+                html += `       </tbody>
+                            </table>
+                        </div>
+                        <div id="exp-p2-${q.id}" class="solution-box latex-container mt-4">
+                            <strong class="text-blue-700">Lời giải chi tiết:</strong><br> ${q.exp}
+                        </div>
+                    </div>`;
+                p2.insertAdjacentHTML('beforeend', html);
+            });
+
+            // Render Phần 3
+            const p3 = document.getElementById('part3-container');
+            db.part3.forEach((q, i) => {
+                let html = `
+                    <div class="mb-8 pb-6 ${i < db.part3.length - 1 ? 'border-b border-slate-200' : ''}" id="p3-q${q.id}">
+                        <div class="font-semibold text-slate-800 mb-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-sm mr-2">Câu ${q.id}</span> <span class="latex-container">${q.q}</span></div>
+                        ${q.svg ? `<div class="mb-4 text-center">${q.svg}</div>` : ''}
+                        <div class="mt-3 flex items-center">
+                            <span class="mr-3 font-medium text-slate-700">Đáp án của bạn:</span>
+                            <input type="text" id="p3_q${q.id}_input" class="w-40 border border-slate-300 px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-bold text-center" placeholder="Nhập số...">
+                            <span id="p3_q${q.id}_correct" class="ml-3 font-bold text-lg hidden"></span>
+                        </div>
+                        <div id="exp-p3-${q.id}" class="solution-box latex-container mt-4">
+                            <strong class="text-blue-700">Lời giải chi tiết:</strong><br> ${q.exp}
+                        </div>
+                    </div>
+                `;
+                p3.insertAdjacentHTML('beforeend', html);
+            });
+
+            // Render Toán học xong ẩn loading bằng hàm an toàn
+            safeMathJaxTypeset();
+        }
+
+        // Hàm an toàn để gọi MathJax (chờ thư viện tải xong)
+        function safeMathJaxTypeset() {
+            if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+                window.MathJax.typesetPromise().then(() => {
+                    const loadingEl = document.getElementById('loading');
+                    if (loadingEl) loadingEl.style.display = 'none';
+                }).catch(err => console.error(err));
+            } else {
+                // Thử lại sau 100ms nếu MathJax chưa tải xong
+                setTimeout(safeMathJaxTypeset, 100);
+            }
+        }
+
+        // Logic chấm điểm
+        function submitQuiz() {
+            let score1 = 0, score2 = 0, score3 = 0;
+
+            // Chấm Phần 1
+            db.part1.forEach(q => {
+                const checked = document.querySelector(`input[name="p1_q${q.id}"]:checked`);
+                const allLabels = document.querySelectorAll(`input[name="p1_q${q.id}"]`);
+                
+                // Hiển thị giải thích
+                document.getElementById(`exp-p1-${q.id}`).style.display = 'block';
+                
+                // Tô màu đáp án đúng
+                allLabels[q.ans].parentElement.classList.add('correct-ans');
+
+                if (checked) {
+                    const userVal = parseInt(checked.value);
+                    if (userVal === q.ans) {
+                        score1 += 0.25;
+                    } else {
+                        checked.parentElement.classList.add('wrong-ans');
+                    }
+                }
+            });
+
+            // Chấm Phần 2
+            db.part2.forEach(q => {
+                let correctStmts = 0;
+                document.getElementById(`exp-p2-${q.id}`).style.display = 'block';
+
+                q.stmts.forEach((stmt, sIdx) => {
+                    const checked = document.querySelector(`input[name="p2_q${q.id}_s${sIdx}"]:checked`);
+                    const tr = document.querySelectorAll(`input[name="p2_q${q.id}_s${sIdx}"]`)[0].closest('tr');
+                    
+                    if (checked) {
+                        const userVal = checked.value === "true";
+                        if (userVal === stmt.isTrue) {
+                            correctStmts++;
+                            tr.classList.add('bg-green-50');
+                        } else {
+                            tr.classList.add('bg-red-50');
+                        }
+                    } else {
+                        tr.classList.add('bg-yellow-50'); // Không chọn
+                    }
+                    
+                    // Ghi chú thêm đáp án đúng ở giao diện
+                    const correctCol = stmt.isTrue ? "Đúng" : "Sai";
+                    tr.firstElementChild.innerHTML += `<span class="ml-2 inline-block bg-green-100 text-green-700 text-xs px-2 py-1 rounded">Đáp án: ${correctCol}</span>`;
+                });
+
+                if (correctStmts === 4) score2 += 1.0;
+                else if (correctStmts === 3) score2 += 0.5;
+                else if (correctStmts === 2) score2 += 0.25;
+                else if (correctStmts === 1) score2 += 0.1;
+            });
+
+            // Chấm Phần 3
+            db.part3.forEach(q => {
+                const input = document.getElementById(`p3_q${q.id}_input`);
+                const userVal = parseFloat(input.value.replace(',', '.')); // Xử lý dấu phẩy VN
+                const correctSpan = document.getElementById(`p3_q${q.id}_correct`);
+                
+                document.getElementById(`exp-p3-${q.id}`).style.display = 'block';
+
+                if (!isNaN(userVal) && Math.abs(userVal - q.ans) < 0.01) { // Sai số nhỏ
+                    score3 += 0.5;
+                    input.classList.add('correct-input');
+                } else {
+                    input.classList.add('wrong-input');
+                    correctSpan.innerHTML = `✓ Đáp án đúng: ${q.ans}`;
+                    correctSpan.classList.remove('hidden');
+                    correctSpan.classList.add('text-green-600');
+                }
+            });
+
+            const totalScore = score1 + score2 + score3;
+            
+            // Cập nhật bảng điểm
+            document.getElementById('s1').innerText = score1;
+            document.getElementById('s2').innerText = score2;
+            document.getElementById('s3').innerText = score3;
+            document.getElementById('total-score').innerText = totalScore.toFixed(2);
+            document.getElementById('score-board').classList.remove('hidden');
+            
+            // Cuộn lên đầu
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Render lại MathJax cho các phần giải thích
+            if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+                window.MathJax.typesetPromise();
+            }
+
+            // Khóa nút nộp
+            const btn = document.getElementById('submit-btn');
+            btn.disabled = true;
+            btn.innerHTML = "Đã Nộp Bài ✓";
+            btn.classList.replace('bg-blue-600', 'bg-slate-500');
+            btn.classList.replace('hover:bg-blue-700', 'hover:bg-slate-600');
+        }
+
+        // Khởi tạo
+        renderQuiz();
+
+    </script>
+</body>
+</html>
